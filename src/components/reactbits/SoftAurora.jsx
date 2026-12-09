@@ -421,8 +421,18 @@ const SoftAurora = ({
       wake();
     };
 
+    let cachedRect = null;
+    let rectDirty = true;
+    const invalidateRect = () => {
+      rectDirty = true;
+    };
+
     const locate = (event) => {
-      const rect = container.getBoundingClientRect();
+      if (rectDirty || !cachedRect) {
+        cachedRect = container.getBoundingClientRect();
+        rectDirty = false;
+      }
+      const rect = cachedRect;
       return {
         x: (event.clientX - rect.left) / Math.max(1, rect.width),
         y: 1 - (event.clientY - rect.top) / Math.max(1, rect.height),
@@ -435,6 +445,7 @@ const SoftAurora = ({
     };
 
     const onPointerMove = (event) => {
+      if (!visible || !pageVisible) return;
       const spot = locate(event);
       pointer.x = spot.x;
       pointer.y = spot.y;
@@ -442,6 +453,7 @@ const SoftAurora = ({
       wake();
     };
     const onPointerDown = (event) => {
+      if (!visible || !pageVisible) return;
       const s = settingsRef.current;
       const spot = locate(event);
       if (!spot.inside || !s.clickPulse || reduced) return;
@@ -460,6 +472,8 @@ const SoftAurora = ({
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
     window.addEventListener('pointerup', onPointerUp, { passive: true });
     window.addEventListener('pointercancel', onPointerUp, { passive: true });
+    window.addEventListener('scroll', invalidateRect, { passive: true, capture: true });
+    window.addEventListener('resize', invalidateRect, { passive: true });
     document.documentElement.addEventListener('pointerleave', onLeave);
 
     const onLost = (event) => {
@@ -473,6 +487,7 @@ const SoftAurora = ({
     canvas.addEventListener('webglcontextrestored', onRestored);
 
     const resizeObserver = new ResizeObserver(() => {
+      rectDirty = true;
       resize();
       wake();
     });
@@ -480,6 +495,7 @@ const SoftAurora = ({
 
     const intersection = new IntersectionObserver((entries) => {
       visible = entries.some((entry) => entry.isIntersecting);
+      rectDirty = true;
       wake();
     });
     intersection.observe(container);
@@ -500,6 +516,8 @@ const SoftAurora = ({
       intersection.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('scroll', invalidateRect, { capture: true });
+      window.removeEventListener('resize', invalidateRect);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
       document.documentElement.removeEventListener('pointerleave', onLeave);

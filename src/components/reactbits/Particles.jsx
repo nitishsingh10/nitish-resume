@@ -737,26 +737,37 @@ const Particles = ({
       const s = settingsRef.current;
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
-      const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 1.25);
       view.width = width;
       view.height = height;
       canvas.width = Math.max(1, Math.round(width * ratio));
       canvas.height = Math.max(1, Math.round(height * ratio));
       view.ratio = canvas.width / width;
+      rectDirty = true;
       render();
       wake();
     };
 
+    let rect = null;
+    let rectDirty = true;
+    const getRect = () => {
+      if (rectDirty || !rect) {
+        rect = container.getBoundingClientRect();
+        rectDirty = false;
+      }
+      return rect;
+    };
+
     const locate = (event) => {
-      const rect = container.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
+      const box = getRect();
+      const x = event.clientX - box.left;
+      const y = event.clientY - box.top;
       const wasInside = pointer.inside;
-      pointer.inside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
+      pointer.inside = x >= 0 && y >= 0 && x <= box.width && y <= box.height;
       pointer.x = x;
-      pointer.y = rect.height - y;
-      pointer.nx = (x / Math.max(1, rect.width)) * 2 - 1;
-      pointer.ny = -((y / Math.max(1, rect.height)) * 2 - 1);
+      pointer.y = box.height - y;
+      pointer.nx = (x / Math.max(1, box.width)) * 2 - 1;
+      pointer.ny = -((y / Math.max(1, box.height)) * 2 - 1);
       if (pointer.inside && !wasInside) {
         pointer.sx = pointer.x;
         pointer.sy = pointer.y;
@@ -764,17 +775,23 @@ const Particles = ({
     };
 
     const onPointerMove = (event) => {
+      if (!visible) return;
       locate(event);
       if (!settingsRef.current.paused) wake();
     };
 
     const onPointerDown = (event) => {
+      if (!visible) return;
       const s = settingsRef.current;
       locate(event);
       if (!pointer.inside || !s.clickBurst || s.paused || reduce) return;
       bursts.push({ x: pointer.x, y: pointer.y, age: 0 });
       if (bursts.length > MAX_BURSTS) bursts.shift();
       wake();
+    };
+
+    const onScroll = () => {
+      rectDirty = true;
     };
 
     const onPointerUp = (event) => {
@@ -802,6 +819,7 @@ const Particles = ({
     intersection.observe(container);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true, capture: true });
     window.addEventListener('pointerup', onPointerUp, { passive: true });
     window.addEventListener('pointercancel', onPointerUp, { passive: true });
     document.documentElement.addEventListener('pointerleave', onPointerLeave);
@@ -820,6 +838,7 @@ const Particles = ({
       intersection.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('scroll', onScroll, { capture: true });
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);

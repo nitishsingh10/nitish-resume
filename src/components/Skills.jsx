@@ -14,6 +14,15 @@ const CATEGORY_ICONS = {
   tools: Wrench,
 };
 
+const CATEGORY_NOTES = {
+  languages: 'SYSTEMS · SCRIPTING · QUERIES',
+  frontend: 'INTERFACES · DESIGN SYSTEMS',
+  backend: 'APIS · STREAMING · SERVICES',
+  databases: 'RELATIONAL · DOCUMENT · CACHE',
+  'ai-ml': 'MODELS · RL · LLM INTEGRATION',
+  tools: 'CONTAINERS · CLOUD · WORKFLOWS',
+};
+
 const Skills = () => {
   const reduceMotion = useReducedMotion();
 
@@ -38,42 +47,61 @@ const Skills = () => {
           <div />
         </div>
 
-        <div className="skills-grid">
+        <div className="staggered-flow">
+          <div className="staggered-spine" aria-hidden="true" />
+
           {SKILLS.map((group, index) => {
             const Icon = CATEGORY_ICONS[group.id] || Code2;
+            const isRight = index % 2 === 1;
+            const num = `0${index + 1}`;
+
             return (
-              <motion.div
+              <div
                 key={group.id}
-                initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: reduceMotion ? 0 : 0.42, delay: reduceMotion ? 0 : index * 0.05 }}
-                viewport={{ once: true, amount: 0.2 }}
+                className={`staggered-row ${isRight ? 'is-right' : 'is-left'}`}
               >
-                <SpotlightCard
-                  as="article"
-                  theme="light"
-                  spotlightColor="#e54322"
-                  intensity={0.12}
-                  borderGlow={0.38}
-                  proximity={56}
-                  className="skill-card"
+                <div className="staggered-node" aria-hidden="true">
+                  <span />
+                </div>
+
+                <div className="staggered-aside" aria-hidden="true">
+                  <span className="staggered-aside-num">{num}</span>
+                  <span className="staggered-aside-label">{CATEGORY_NOTES[group.id] || ''}</span>
+                </div>
+
+                <motion.div
+                  className="staggered-card-slot"
+                  initial={reduceMotion ? false : { opacity: 0, x: isRight ? 26 : -26, y: 12 }}
+                  whileInView={{ opacity: 1, x: 0, y: 0 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.48, ease: [0.22, 1, 0.36, 1] }}
+                  viewport={{ once: true, amount: 0.25 }}
                 >
-                  <div className="skill-card-head">
-                    <span className="skill-icon-box" aria-hidden="true">
-                      <Icon size={19} strokeWidth={1.8} />
-                    </span>
-                    <span className="skill-index">0{index + 1}</span>
-                  </div>
+                  <SpotlightCard
+                    as="article"
+                    theme="light"
+                    spotlightColor="#e54322"
+                    intensity={0.14}
+                    borderGlow={0.42}
+                    proximity={60}
+                    className="skill-card"
+                  >
+                    <div className="skill-card-head">
+                      <span className="skill-icon-box" aria-hidden="true">
+                        <Icon size={19} strokeWidth={1.8} />
+                      </span>
+                      <span className="skill-index">{num}</span>
+                    </div>
 
-                  <h3>{group.category}</h3>
+                    <h3>{group.category}</h3>
 
-                  <div className="skill-pills">
-                    {group.items.map((item) => (
-                      <span key={item}>{item}</span>
-                    ))}
-                  </div>
-                </SpotlightCard>
-              </motion.div>
+                    <div className="skill-pills">
+                      {group.items.map((item) => (
+                        <span key={item}>{item}</span>
+                      ))}
+                    </div>
+                  </SpotlightCard>
+                </motion.div>
+              </div>
             );
           })}
         </div>

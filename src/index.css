@@ -979,6 +979,129 @@ textarea:focus-visible {
 }
 
 /* ========================
+   STAGGERED EDITORIAL FLOW (Skills & Leadership)
+   ======================== */
+.staggered-flow {
+  position: relative;
+  display: grid;
+  gap: 28px;
+  margin-top: 46px;
+}
+
+.staggered-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--line-strong) 8%,
+    var(--line-strong) 92%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.staggered-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 88px;
+}
+
+.staggered-node {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  width: 14px;
+  height: 14px;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(229, 67, 34, 0.45);
+  background: var(--canvas);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.staggered-node span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.staggered-node::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 28px;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.staggered-row.is-left .staggered-node::after {
+  right: 100%;
+}
+
+.staggered-row.is-right .staggered-node::after {
+  left: 100%;
+}
+
+.staggered-row.is-left .staggered-card-slot {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.staggered-row.is-left .staggered-aside {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: start;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.staggered-row.is-right .staggered-card-slot {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.staggered-row.is-right .staggered-aside {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.staggered-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-inline: 8px;
+}
+
+.staggered-aside-num {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 2.4rem;
+  line-height: 1;
+  color: rgba(18, 18, 20, 0.22);
+}
+
+.staggered-aside-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--subtle);
+}
+
+/* ========================
    TECHNICAL SKILLS SECTION
    ======================== */
 .skills-section {
@@ -987,18 +1110,11 @@ textarea:focus-visible {
   background: rgba(255, 255, 255, 0.6);
 }
 
-.skills-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  margin-top: 38px;
-}
-
 .skill-card {
   display: flex;
   flex-direction: column;
-  padding: 24px;
-  border-radius: 18px;
+  padding: 26px;
+  border-radius: 20px;
   transition: transform 220ms var(--ease);
 }
 
@@ -1166,70 +1282,126 @@ textarea:focus-visible {
 }
 
 /* ========================
-   LEADERSHIP & ACTIVITIES SECTION
+   LEADERSHIP & ACTIVITIES SECTION (Editorial Horizontal Ledger)
    ======================== */
 .leadership-section {
   border-top: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.55);
 }
 
-.leadership-grid {
+.leadership-ledger {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  margin-top: 38px;
+  gap: 16px;
+  margin-top: 40px;
 }
 
-.leadership-card {
-  display: flex;
-  flex-direction: column;
-  padding: 26px;
-  border-radius: 18px;
-  transition: transform 220ms var(--ease);
+.leadership-strip {
+  padding: clamp(22px, 3vw, 30px) clamp(22px, 3.5vw, 36px);
+  border-radius: 20px;
+  transition: transform 240ms var(--ease);
 }
 
-.leadership-card:hover {
-  transform: translateY(-3px);
+.leadership-strip:hover {
+  transform: translateX(4px);
 }
 
-.leadership-card-top {
+.leadership-strip-grid {
+  display: grid;
+  grid-template-columns: 112px minmax(220px, 0.9fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: clamp(20px, 3vw, 40px);
+}
+
+.leadership-strip-meta {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 18px;
+  gap: 16px;
+}
+
+.leadership-strip-num {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 2.2rem;
+  line-height: 1;
+  color: rgba(18, 18, 20, 0.25);
+  transition: color 220ms ease;
+}
+
+.leadership-strip:hover .leadership-strip-num {
+  color: var(--accent);
+}
+
+.leadership-strip-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  color: var(--accent);
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+
+.leadership-strip:hover .leadership-strip-icon {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.leadership-strip-title {
+  min-width: 0;
 }
 
 .leadership-org {
   margin: 0;
   font-family: var(--mono);
   font-size: 10.5px;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent);
 }
 
-.leadership-card h3 {
-  margin: 8px 0 0;
+.leadership-strip-title h3 {
+  margin: 6px 0 0;
   font-family: var(--sans);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.03em;
+  line-height: 1.2;
   color: var(--ink);
 }
 
+.leadership-focus-pill {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+}
+
 .leadership-points {
-  margin: 14px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
   gap: 8px;
 }
 
+.leadership-strip-points {
+  padding-left: clamp(16px, 3vw, 32px);
+  border-left: 1px solid var(--line);
+}
+
 .leadership-points li {
   position: relative;
   padding-left: 14px;
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.55;
 }
 
@@ -1366,9 +1538,7 @@ textarea:focus-visible {
   z-index: 1;
   padding: clamp(22px, 3vw, 30px);
   border-radius: 18px;
-  background: rgba(18, 18, 22, 0.78);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(16, 16, 20, 0.9);
 }
 
 .contact-form-heading {
@@ -1530,9 +1700,8 @@ textarea:focus-visible {
     gap: 16px;
   }
 
-  .skills-grid,
-  .leadership-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .staggered-row {
+    gap: 64px;
   }
 
   .education-grid {
@@ -1625,6 +1794,57 @@ textarea:focus-visible {
     grid-template-columns: 1fr;
   }
 
+  .staggered-flow {
+    gap: 20px;
+    margin-top: 34px;
+  }
+
+  .staggered-spine {
+    left: 11px;
+    transform: none;
+  }
+
+  .staggered-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding-left: 34px;
+  }
+
+  .staggered-row.is-left .staggered-card-slot,
+  .staggered-row.is-right .staggered-card-slot {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .staggered-aside {
+    display: none;
+  }
+
+  .staggered-node {
+    left: 11px;
+    top: 28px;
+    transform: translate(-50%, 0);
+  }
+
+  .staggered-row.is-left .staggered-node::after,
+  .staggered-row.is-right .staggered-node::after {
+    left: 100%;
+    right: auto;
+    width: 14px;
+  }
+
+  .leadership-strip-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .leadership-strip-points {
+    padding-left: 0;
+    padding-top: 14px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
   .contact-card {
     grid-template-columns: 1fr;
   }
@@ -1637,8 +1857,6 @@ textarea:focus-visible {
     width: calc(100% - 36px);
   }
 
-  .skills-grid,
-  .leadership-grid,
   .semester-grid {
     grid-template-columns: 1fr;
   }

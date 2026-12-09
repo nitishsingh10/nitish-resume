@@ -1,4 +1,4 @@
-import { useRef, useCallback, useEffect } from 'react';
+import { useRef, useEffect } from 'react';
 import './BorderGlow.css';
 
 function parseHSL(hslStr) {
@@ -10,24 +10,20 @@ function parseHSL(hslStr) {
 function buildGlowVars(glowColor, intensity) {
   const { h, s, l } = parseHSL(glowColor);
   const base = `${h}deg ${s}% ${l}%`;
-  const opacities = [100, 60, 50, 40, 30, 20, 10];
-  const keys = ['', '-60', '-50', '-40', '-30', '-20', '-10'];
-  const vars = {};
-  for (let i = 0; i < opacities.length; i += 1) {
-    vars[`--glow-color${keys[i]}`] = `hsl(${base} / ${Math.min(opacities[i] * intensity, 100)}%)`;
-  }
-  return vars;
+  return {
+    '--glow-color': `hsl(${base} / ${Math.min(100 * intensity, 100)}%)`,
+    '--glow-color-30': `hsl(${base} / ${Math.min(35 * intensity, 100)}%)`,
+  };
 }
 
-const GRADIENT_POSITIONS = ['80% 55%', '69% 34%', '8% 6%', '41% 38%', '86% 85%', '82% 18%', '51% 4%'];
-const GRADIENT_KEYS = ['--gradient-one', '--gradient-two', '--gradient-three', '--gradient-four', '--gradient-five', '--gradient-six', '--gradient-seven'];
-const COLOR_MAP = [0, 1, 2, 0, 1, 2, 1];
+const GRADIENT_POSITIONS = ['80% 55%', '20% 25%', '75% 15%'];
+const GRADIENT_KEYS = ['--gradient-one', '--gradient-two', '--gradient-three'];
 
 function buildGradientVars(colors) {
   const vars = {};
-  for (let i = 0; i < 7; i += 1) {
-    const c = colors[Math.min(COLOR_MAP[i], colors.length - 1)];
-    vars[GRADIENT_KEYS[i]] = `radial-gradient(at ${GRADIENT_POSITIONS[i]}, ${c} 0px, transparent 50%)`;
+  for (let i = 0; i < 3; i += 1) {
+    const c = colors[Math.min(i, colors.length - 1)];
+    vars[GRADIENT_KEYS[i]] = `radial-gradient(at ${GRADIENT_POSITIONS[i]}, ${c} 0px, transparent 55%)`;
   }
   vars['--gradient-base'] = `linear-gradient(${colors[0]} 0 100%)`;
   return vars;
@@ -62,6 +58,7 @@ function animateValue({ start = 0, end = 100, duration = 1000, delay = 0, ease =
 
 /**
  * Interactive cursor-tracking edge glow card adapted from React Bits (DavidHDev/react-bits).
+ * Optimized with cached bounds and rAF-throttled pointer updates.
  */
 const BorderGlow = ({
   children,
@@ -75,57 +72,69 @@ const BorderGlow = ({
   coneSpread = 28,
   animated = false,
   colors = ['#e54322', '#ff8c42', '#ff5a36'],
-  fillOpacity = 0.45,
 }) => {
   const cardRef = useRef(null);
 
-  const getCenterOfElement = useCallback((el) => {
-    const { width, height } = el.getBoundingClientRect();
-    return [width / 2, height / 2];
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return undefined;
+
+    let rect = null;
+    let rectDirty = true;
+    let raf = 0;
+    let pending = null;
+
+    const getRect = () => {
+      if (rectDirty || !rect) {
+        rect = card.getBoundingClientRect();
+        rectDirty = false;
+      }
+      return rect;
+    };
+
+    const flush = () => {
+      raf = 0;
+      if (!pending) return;
+      const { clientX, clientY } = pending;
+      pending = null;
+      const box = getRect();
+      const cx = box.width / 2;
+      const cy = box.height / 2;
+      const dx = clientX - box.left - cx;
+      const dy = clientY - box.top - cy;
+      const kx = dx !== 0 ? cx / Math.abs(dx) : Infinity;
+      const ky = dy !== 0 ? cy / Math.abs(dy) : Infinity;
+      const edge = Math.min(Math.max(1 / Math.min(kx, ky), 0), 1);
+      let angle = dx === 0 && dy === 0 ? 0 : Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+      if (angle < 0) angle += 360;
+
+      card.style.setProperty('--edge-proximity', `${(edge * 100).toFixed(1)}`);
+      card.style.setProperty('--cursor-angle', `${angle.toFixed(1)}deg`);
+    };
+
+    const onMove = (e) => {
+      pending = { clientX: e.clientX, clientY: e.clientY };
+      if (!raf) raf = requestAnimationFrame(flush);
+    };
+
+    const markDirty = () => {
+      rectDirty = true;
+    };
+
+    const resizeObserver = new ResizeObserver(markDirty);
+    resizeObserver.observe(card);
+    card.addEventListener('pointerenter', markDirty, { passive: true });
+    card.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('scroll', markDirty, { passive: true, capture: true });
+
+    return () => {
+      cancelAnimationFrame(raf);
+      resizeObserver.disconnect();
+      card.removeEventListener('pointerenter', markDirty);
+      card.removeEventListener('pointermove', onMove);
+      window.removeEventListener('scroll', markDirty, { capture: true });
+    };
   }, []);
-
-  const getEdgeProximity = useCallback(
-    (el, x, y) => {
-      const [cx, cy] = getCenterOfElement(el);
-      const dx = x - cx;
-      const dy = y - cy;
-      let kx = Infinity;
-      let ky = Infinity;
-      if (dx !== 0) kx = cx / Math.abs(dx);
-      if (dy !== 0) ky = cy / Math.abs(dy);
-      return Math.min(Math.max(1 / Math.min(kx, ky), 0), 1);
-    },
-    [getCenterOfElement]
-  );
-
-  const getCursorAngle = useCallback(
-    (el, x, y) => {
-      const [cx, cy] = getCenterOfElement(el);
-      const dx = x - cx;
-      const dy = y - cy;
-      if (dx === 0 && dy === 0) return 0;
-      const radians = Math.atan2(dy, dx);
-      let degrees = radians * (180 / Math.PI) + 90;
-      if (degrees < 0) degrees += 360;
-      return degrees;
-    },
-    [getCenterOfElement]
-  );
-
-  const handlePointerMove = useCallback(
-    (e) => {
-      const card = cardRef.current;
-      if (!card) return;
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const edge = getEdgeProximity(card, x, y);
-      const angle = getCursorAngle(card, x, y);
-      card.style.setProperty('--edge-proximity', `${(edge * 100).toFixed(3)}`);
-      card.style.setProperty('--cursor-angle', `${angle.toFixed(3)}deg`);
-    },
-    [getEdgeProximity, getCursorAngle]
-  );
 
   useEffect(() => {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -178,7 +187,6 @@ const BorderGlow = ({
   return (
     <div
       ref={cardRef}
-      onPointerMove={handlePointerMove}
       className={`border-glow-card ${className}`.trim()}
       style={{
         '--card-bg': backgroundColor,
@@ -186,7 +194,6 @@ const BorderGlow = ({
         '--border-radius': `${borderRadius}px`,
         '--glow-padding': `${glowRadius}px`,
         '--cone-spread': coneSpread,
-        '--fill-opacity': fillOpacity,
         ...glowVars,
         ...buildGradientVars(colors),
       }}

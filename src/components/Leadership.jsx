@@ -12,6 +12,12 @@ const LEADERSHIP_ICONS = {
   hackathons: Trophy,
 };
 
+const LEADERSHIP_TAGS = {
+  'tech-club': 'Campus Tech',
+  'robotics-club': 'Hardware & PID',
+  hackathons: 'Yugaantar 2026',
+};
+
 const Leadership = () => {
   const reduceMotion = useReducedMotion();
 
@@ -50,41 +56,48 @@ const Leadership = () => {
           </div>
         </div>
 
-        <div className="leadership-grid">
+        <div className="leadership-ledger">
           {LEADERSHIP.map((item, index) => {
             const Icon = LEADERSHIP_ICONS[item.id] || Terminal;
+            const num = `0${index + 1}`;
+
             return (
               <motion.div
                 key={item.id}
                 initial={reduceMotion ? false : { opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: reduceMotion ? 0 : 0.44, delay: reduceMotion ? 0 : index * 0.07 }}
-                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: reduceMotion ? 0 : 0.45, delay: reduceMotion ? 0 : index * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                viewport={{ once: true, amount: 0.25 }}
               >
                 <SpotlightCard
                   as="article"
                   theme="light"
                   spotlightColor="#e54322"
-                  intensity={0.12}
-                  borderGlow={0.38}
-                  proximity={56}
-                  className="leadership-card"
+                  intensity={0.14}
+                  borderGlow={0.44}
+                  proximity={64}
+                  className="leadership-strip"
                 >
-                  <div className="leadership-card-top">
-                    <span className="skill-icon-box" aria-hidden="true">
-                      <Icon size={19} strokeWidth={1.8} />
-                    </span>
-                    <span className="skill-index">0{index + 1}</span>
+                  <div className="leadership-strip-grid">
+                    <div className="leadership-strip-meta">
+                      <span className="leadership-strip-num">{num}</span>
+                      <span className="leadership-strip-icon" aria-hidden="true">
+                        <Icon size={20} strokeWidth={1.8} />
+                      </span>
+                    </div>
+
+                    <div className="leadership-strip-title">
+                      <p className="leadership-org">{item.organization}</p>
+                      <h3>{item.role}</h3>
+                      <span className="leadership-focus-pill">{LEADERSHIP_TAGS[item.id]}</span>
+                    </div>
+
+                    <ul className="leadership-points leadership-strip-points">
+                      {item.points.map((pt) => (
+                        <li key={pt}>{pt}</li>
+                      ))}
+                    </ul>
                   </div>
-
-                  <p className="leadership-org">{item.organization}</p>
-                  <h3>{item.role}</h3>
-
-                  <ul className="leadership-points">
-                    {item.points.map((pt) => (
-                      <li key={pt}>{pt}</li>
-                    ))}
-                  </ul>
                 </SpotlightCard>
               </motion.div>
             );

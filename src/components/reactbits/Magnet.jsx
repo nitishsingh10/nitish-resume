@@ -18,15 +18,28 @@ const reach = (rect, pointer) => {
   return { dx, dy, outside };
 };
 
+const invalidateRects = () => {
+  for (const entry of registry) entry.rectDirty = true;
+};
+
+const getRect = (entry) => {
+  if (entry.rectDirty || !entry.rect) {
+    entry.rect = entry.wrapper.getBoundingClientRect();
+    entry.rectDirty = false;
+  }
+  return entry.rect;
+};
+
 const arbitrate = () => {
   let winner = null;
   let nearest = Infinity;
   let closest = Infinity;
   for (const entry of registry) {
+    if (!entry.visible) continue;
     const s = entry.settings.current;
     let near = null;
     if (field.pointer && !s.disabled && !entry.reduce) {
-      near = reach(entry.wrapper.getBoundingClientRect(), field.pointer);
+      near = reach(getRect(entry), field.pointer);
       if (near.outside > s.padding) near = null;
     }
     if (!s.exclusive) {
@@ -53,17 +66,23 @@ const attach = () => {
     field.pointer = { x: event.clientX, y: event.clientY };
     arbitrate();
   };
+  const onScroll = () => {
+    invalidateRects();
+    if (field.pointer) arbitrate();
+  };
   const onLeave = () => {
     field.pointer = null;
     arbitrate();
   };
   window.addEventListener('pointermove', onPointerMove, { passive: true });
-  window.addEventListener('scroll', arbitrate, { passive: true, capture: true });
+  window.addEventListener('scroll', onScroll, { passive: true, capture: true });
+  window.addEventListener('resize', onScroll, { passive: true });
   document.documentElement.addEventListener('pointerleave', onLeave);
   window.addEventListener('blur', onLeave);
   return () => {
     window.removeEventListener('pointermove', onPointerMove);
-    window.removeEventListener('scroll', arbitrate, { capture: true });
+    window.removeEventListener('scroll', onScroll, { capture: true });
+    window.removeEventListener('resize', onScroll);
     document.documentElement.removeEventListener('pointerleave', onLeave);
     window.removeEventListener('blur', onLeave);
   };
@@ -71,6 +90,7 @@ const attach = () => {
 
 /**
  * Spring-physics magnetic hover wrapper adapted from React Bits (DavidHDev/react-bits).
+ * Optimized with cached bounds and viewport visibility gating.
  */
 const Magnet = ({
   children,
@@ -137,9 +157,9 @@ const Magnet = ({
     const measure = () => {
       const s = settingsRef.current;
       const target = { x: 0, y: 0, tiltX: 0, tiltY: 0, scale: 1 };
-      if (s.disabled || reduce || !field.pointer) return { target, engaged: false };
+      if (s.disabled || reduce || !field.pointer || !entry.visible) return { target, engaged: false };
       if (s.exclusive && field.owner !== entry) return { target, engaged: false };
-      const rect = wrapper.getBoundingClientRect();
+      const rect = getRect(entry);
       const { dx, dy, outside } = reach(rect, field.pointer);
       if (outside > s.padding) return { target, engaged: false };
       const pull = s.padding > 0 ? 1 - smoothstep(s.padding * 0.5, s.padding, outside) : 1;
@@ -200,9 +220,26 @@ const Magnet = ({
       if (!raf) raf = requestAnimationFrame(frame);
     }
 
-    const entry = { wrapper, settings: settingsRef, reduce, wake, active: false };
+    const entry = {
+      wrapper,
+      settings: settingsRef,
+      reduce,
+      wake,
+      active: false,
+      visible: false,
+      rect: null,
+      rectDirty: true,
+    };
     registry.add(entry);
     if (!detach) detach = attach();
+
+    const observer = new IntersectionObserver((entries) => {
+      entry.visible = entries.some((item) => item.isIntersecting);
+      entry.rectDirty = true;
+      if (!entry.visible && entry.active) wake();
+    });
+    observer.observe(wrapper);
+
     wakeRef.current = () => {
       arbitrate();
       wake();
@@ -210,6 +247,7 @@ const Magnet = ({
 
     return () => {
       cancelAnimationFrame(raf);
+      observer.disconnect();
       wakeRef.current = null;
       registry.delete(entry);
       if (field.owner === entry) field.owner = null;

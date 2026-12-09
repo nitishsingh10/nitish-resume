@@ -307,6 +307,7 @@ const Aurora = ({
       return rgb;
     };
     const palette = new Float32Array(MAX_STOPS * 3);
+    let paletteKey = '';
 
     const view = { width: 1, height: 1 };
     const pointer = { x: 0, y: 0, inside: false };
@@ -317,13 +318,27 @@ const Aurora = ({
       reach: 0,
       reveal: settingsRef.current.intro && !reduce ? 0 : 1,
     };
+    let rect = null;
+    let rectDirty = true;
     let raf = 0;
     let last = 0;
     let visible = true;
 
+    const getRect = () => {
+      if (rectDirty || !rect) {
+        rect = container.getBoundingClientRect();
+        rectDirty = false;
+      }
+      return rect;
+    };
+
     const render = () => {
       const s = settingsRef.current;
-      unwrapHues(s.stops.map((value) => toOklch(parse(value)))).forEach((stop, index) => palette.set(stop, index * 3));
+      const key = `${s.stops.join('|')}|${s.lightMode ? 1 : 0}`;
+      if (key !== paletteKey) {
+        paletteKey = key;
+        unwrapHues(s.stops.map((value) => toOklch(parse(value)))).forEach((stop, index) => palette.set(stop, index * 3));
+      }
       const reveal = state.reveal;
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.useProgram(program.program);
@@ -384,27 +399,33 @@ const Aurora = ({
       const s = settingsRef.current;
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
-      const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 1.25);
       view.width = width;
       view.height = height;
       canvas.width = Math.max(1, Math.round(width * ratio));
       canvas.height = Math.max(1, Math.round(height * ratio));
+      rectDirty = true;
       render();
       wake();
     };
 
     const onPointerMove = (event) => {
-      const rect = container.getBoundingClientRect();
-      pointer.x = event.clientX - rect.left;
-      pointer.y = event.clientY - rect.top;
+      if (!visible || !settingsRef.current.mouseInteraction) return;
+      const box = getRect();
+      pointer.x = event.clientX - box.left;
+      pointer.y = event.clientY - box.top;
       const wasInside = pointer.inside;
-      pointer.inside = pointer.x >= 0 && pointer.y >= 0 && pointer.x <= rect.width && pointer.y <= rect.height;
+      pointer.inside = pointer.x >= 0 && pointer.y >= 0 && pointer.x <= box.width && pointer.y <= box.height;
       if (pointer.inside && !wasInside) {
         const s = settingsRef.current;
-        state.px = (pointer.x - rect.width / 2) / Math.max(1, rect.height);
-        state.py = s.flip ? 1 - pointer.y / Math.max(1, rect.height) : pointer.y / Math.max(1, rect.height);
+        state.px = (pointer.x - box.width / 2) / Math.max(1, box.height);
+        state.py = s.flip ? 1 - pointer.y / Math.max(1, box.height) : pointer.y / Math.max(1, box.height);
       }
       if (!settingsRef.current.paused) wake();
+    };
+
+    const onScroll = () => {
+      rectDirty = true;
     };
 
     const onPointerUp = (event) => {
@@ -432,6 +453,7 @@ const Aurora = ({
     intersection.observe(container);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerMove, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true, capture: true });
     window.addEventListener('pointerup', onPointerUp, { passive: true });
     window.addEventListener('pointercancel', onPointerUp, { passive: true });
     document.documentElement.addEventListener('pointerleave', onPointerLeave);
@@ -457,6 +479,7 @@ const Aurora = ({
       intersection.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerMove);
+      window.removeEventListener('scroll', onScroll, { capture: true });
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);

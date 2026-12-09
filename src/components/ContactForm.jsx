@@ -6,7 +6,6 @@ import Aurora from './reactbits/Aurora';
 import Particles from './reactbits/Particles';
 import BorderGlow from './reactbits/BorderGlow';
 import SpotlightCard from './reactbits/SpotlightCard';
-import StarBorder from './reactbits/StarBorder';
 import BlurText from './reactbits/BlurText';
 import ShinyText from './reactbits/ShinyText';
 import DecryptedText from './reactbits/DecryptedText';
@@ -84,20 +83,23 @@ const ContactForm = () => {
                   layers={2}
                   speed={0.62}
                   direction="bottom"
+                  dpr={0.85}
+                  mouseInteraction={false}
                 />
               </div>
 
               <div className="contact-particles-bg" aria-hidden="true">
                 <Particles
-                  particleCount={110}
+                  particleCount={70}
                   particleSpread={9}
-                  speed={0.14}
+                  speed={0.12}
                   particleColors={['#ff6e48', '#ffb067', '#ffffff']}
                   particleBaseSize={58}
+                  pixelRatio={1}
                   connections={true}
-                  connectionDistance={115}
+                  connectionDistance={125}
                   hoverEffect="attract"
-                  hoverRadius={160}
+                  hoverRadius={150}
                   clickBurst={true}
                   drift="up"
                   driftSpeed={0.32}
@@ -243,26 +245,18 @@ const ContactForm = () => {
                 </label>
 
                 <div className="contact-submit-wrap">
-                  <StarBorder
-                    as="button"
-                    type="submit"
-                    className="pill-cta pill-cta-coral contact-submit"
-                    color="#ffe0cc"
-                    trailColor="#ff7b39"
-                    backgroundColor="#e54322"
-                    textColor="#ffffff"
-                    borderColor="rgba(255, 200, 170, 0.35)"
-                    duration={3.2}
-                    stars={2}
-                    sparkle={true}
-                    hover="lap"
-                    disabled={status.startsWith('Sending')}
-                  >
-                    <span className="pill-cta-icon" aria-hidden="true">
-                      <Send size={13} />
-                    </span>
-                    <span>{status.startsWith('Sending') ? 'Sending…' : 'Send Message'}</span>
-                  </StarBorder>
+                  <Magnet padding={28} magnetStrength={5} maxOffset={5} style={{ width: '100%', display: 'block' }}>
+                    <button
+                      className="pill-cta pill-cta-coral contact-submit"
+                      type="submit"
+                      disabled={status.startsWith('Sending')}
+                    >
+                      <span className="pill-cta-icon" aria-hidden="true">
+                        <Send size={13} />
+                      </span>
+                      <span>{status.startsWith('Sending') ? 'Sending…' : 'Send Message'}</span>
+                    </button>
+                  </Magnet>
                 </div>
 
                 <p className="form-status" aria-live="polite">
