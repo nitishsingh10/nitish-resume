@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react';
+import Magnet from './reactbits/Magnet';
 
-const links = [
-  { label: 'Projects', href: '#work' },
-  { label: 'Experience', href: '#experience' },
+const navLinks = [
+  { label: 'Projects', href: '#projects' },
   { label: 'Skills', href: '#skills' },
-  { label: 'Services', href: '#services' },
-  { label: 'About', href: '#about' },
+  { label: 'Education', href: '#education' },
+  { label: 'Leadership', href: '#leadership' },
 ];
 
 const Navbar = () => {
@@ -16,7 +16,7 @@ const Navbar = () => {
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 12);
+    const update = () => setScrolled(window.scrollY > 36);
     update();
     window.addEventListener('scroll', update, { passive: true });
     return () => window.removeEventListener('scroll', update);
@@ -36,17 +36,33 @@ const Navbar = () => {
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
       <nav className="nav-inner" aria-label="Main navigation">
         <a className="brand" href="#home" onClick={closeMenu} aria-label="Nitish Singh, home">
-          <span className="brand-monogram">N<span>.</span></span>
-          <span className="brand-name">NITISH SINGH</span>
+          <span className="brand-monogram">
+            N<span>.</span>
+          </span>
+          <span className="brand-name">Nitish Singh</span>
         </a>
 
         <div className="desktop-links">
-          {links.map((link, index) => (
-            <a href={link.href} key={link.href}><span>0{index + 1}</span>{link.label}</a>
+          {navLinks.map((link) => (
+            <a href={link.href} key={link.href}>
+              {link.label}
+            </a>
           ))}
         </div>
 
-        <a className="nav-cta" href="#contact">Let&apos;s connect <ArrowUpRight size={15} /></a>
+        <div className="nav-cta-desktop">
+          <Magnet padding={36} magnetStrength={5} maxOffset={5}>
+            <a
+              className={`pill-cta ${scrolled ? 'pill-cta-dark' : 'pill-cta-white'}`}
+              href="#contact"
+            >
+              <span className="pill-cta-icon" aria-hidden="true">
+                <ArrowRight size={14} />
+              </span>
+              <span>Contact Me</span>
+            </a>
+          </Magnet>
+        </div>
 
         <button
           className="menu-toggle"
@@ -56,7 +72,7 @@ const Navbar = () => {
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation"
         >
-          {menuOpen ? <X size={21} /> : <Menu size={21} />}
+          {menuOpen ? <X size={19} /> : <Menu size={19} />}
         </button>
       </nav>
 
@@ -70,12 +86,16 @@ const Navbar = () => {
             exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
             transition={{ duration: reduceMotion ? 0 : 0.2 }}
           >
-            {links.map((link, index) => (
+            {navLinks.map((link) => (
               <a href={link.href} key={link.href} onClick={closeMenu}>
-                <span>0{index + 1}</span>{link.label}<ArrowUpRight size={17} />
+                <span>{link.label}</span>
+                <ArrowUpRight size={16} />
               </a>
             ))}
-            <a className="mobile-connect" href="#contact" onClick={closeMenu}>Let&apos;s connect <ArrowUpRight size={17} /></a>
+            <a href="#contact" onClick={closeMenu} style={{ color: 'var(--accent)', fontWeight: 600 }}>
+              <span>Contact Me</span>
+              <ArrowRight size={16} />
+            </a>
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,53 +1,190 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
-import { PROJECTS } from '../constants';
+import React, { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, ExternalLink, Github, Wrench } from 'lucide-react';
+import { CONTACT, PROJECT_FILTERS, PROJECTS } from '../constants';
+import SpotlightCard from './reactbits/SpotlightCard';
+import TiltedCard from './reactbits/TiltedCard';
+import Magnet from './reactbits/Magnet';
+import DecryptedText from './reactbits/DecryptedText';
 
 const Projects = () => {
+  const [activeFilter, setActiveFilter] = useState('all');
   const reduceMotion = useReducedMotion();
 
+  const visibleProjects =
+    activeFilter === 'all'
+      ? PROJECTS
+      : PROJECTS.filter((project) => project.filters.includes(activeFilter));
+
   return (
-    <section className="projects-section section-block" id="work">
+    <section className="section-block" id="projects">
       <div className="layout-shell">
-        <div className="section-topline">
-          <p className="section-index"><span>01</span> SELECTED WORK</p>
-          <span className="section-aside">A FEW THINGS BUILT WITH CURIOSITY <i>✳</i></span>
-        </div>
-        <div className="section-title-row">
-          <h2>Ideas, in <em>motion.</em></h2>
-          <span className="work-count">PROJECTS / 04</span>
-        </div>
+        <div className="section-header-grid">
+          <p className="section-eyebrow">
+            <span className="section-eyebrow-dot" aria-hidden="true" />
+            <DecryptedText text="01 · Work Showcase" animateOn="view" speed={35} />
+          </p>
 
-        <div className="case-list">
-          {PROJECTS.map((project, index) => (
-            <motion.article
-              className={`case-file${index % 2 === 1 ? ' case-file-reverse' : ''}`}
-              key={project.id}
-              initial={reduceMotion ? false : { opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.62, delay: reduceMotion ? 0 : 0.04 }}
-              viewport={{ once: true, amount: 0.16 }}
-            >
-              <a className="case-artwork" href={project.link} target="_blank" rel="noopener noreferrer" aria-label={`${project.linkLabel}: ${project.title}`}>
-                <img src={project.image} alt={`${project.title} editorial project illustration`} loading="lazy" />
-                <span className="artwork-label">PROJECT VISUAL <i>·</i> {project.number}</span>
-                <span className="artwork-link"><ArrowUpRight size={20} /></span>
+          <div className="section-heading-col">
+            <h2>
+              Selected Engineering <em>Work.</em>
+            </h2>
+            <p className="section-subtitle">
+              Full-stack web platforms, developer tooling, applied AI &amp; deep reinforcement learning experiments, and ongoing embedded robotics systems.
+            </p>
+          </div>
+
+          <div>
+            <Magnet padding={36} magnetStrength={5} maxOffset={5}>
+              <a
+                className="pill-cta pill-cta-coral"
+                href={CONTACT.github}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span className="pill-cta-icon" aria-hidden="true">
+                  <ArrowRight size={14} />
+                </span>
+                <span>GitHub Profile</span>
               </a>
-
-              <div className="case-copy">
-                <div className="case-overline"><span>{project.number}</span><i />{project.eyebrow}</div>
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
-                <div className="case-tags">
-                  {project.tags.map((tag) => <span key={tag}>{tag}</span>)}
-                </div>
-                <a className="case-link" href={project.link} target="_blank" rel="noopener noreferrer">
-                  {project.linkLabel}<ArrowUpRight size={16} />
-                </a>
-              </div>
-            </motion.article>
-          ))}
+            </Magnet>
+          </div>
         </div>
+
+        <div className="project-filter-bar" role="tablist" aria-label="Filter projects by engineering focus">
+          {PROJECT_FILTERS.map((filter) => {
+            const isActive = activeFilter === filter.id;
+            return (
+              <button
+                key={filter.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className={`project-filter-btn${isActive ? ' is-active' : ''}`}
+                onClick={() => setActiveFilter(filter.id)}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="projectFilterActive"
+                    className="project-filter-pill"
+                    transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                  />
+                )}
+                <span className="project-filter-label">{filter.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <motion.div className="projects-grid" layout>
+          <AnimatePresence mode="popLayout">
+            {visibleProjects.map((project, index) => (
+              <motion.div
+                key={project.id}
+                layout
+                initial={reduceMotion ? false : { opacity: 0, y: 20, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={reduceMotion ? undefined : { opacity: 0, scale: 0.97 }}
+                transition={{ duration: reduceMotion ? 0 : 0.4, delay: reduceMotion ? 0 : (index % 2) * 0.05 }}
+              >
+                <SpotlightCard
+                  as="article"
+                  theme="light"
+                  spotlightColor="#e54322"
+                  intensity={0.14}
+                  borderGlow={0.42}
+                  proximity={64}
+                  className="project-card"
+                >
+                  <TiltedCard
+                    className="project-tilted-wrap"
+                    imageSrc={project.image}
+                    altText={project.imageAlt}
+                    rotateAmplitude={8}
+                    scaleOnHover={1.03}
+                    glare={0.42}
+                    glareColor="#ffb899"
+                    shadow={0.4}
+                    radius={14}
+                    overlayContent={
+                      <div className="project-visual-meta">
+                        <span className="project-num-badge">{project.number}</span>
+                        {project.status && (
+                          <span className="project-status-badge is-ongoing">
+                            <span className="project-status-pulse" aria-hidden="true" />
+                            {project.status}
+                          </span>
+                        )}
+                        {project.event && (
+                          <span className="project-status-badge is-event">{project.event}</span>
+                        )}
+                      </div>
+                    }
+                  />
+
+                  <div className="project-body">
+                    <p className="project-category">{project.category}</p>
+                    <h3 className="project-title">{project.title}</h3>
+                    <p className="project-desc">{project.description}</p>
+
+                    <ul className="project-highlights">
+                      {project.highlights.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+
+                    <div className="project-tags" aria-label={`${project.title} technologies`}>
+                      {project.tags.map((tag) => (
+                        <span key={tag}>{tag}</span>
+                      ))}
+                    </div>
+
+                    <div className="project-footer">
+                      {project.github && (
+                        <Magnet padding={24} magnetStrength={5} maxOffset={4}>
+                          <a
+                            className="pill-cta pill-cta-dark"
+                            href={project.github}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <span className="pill-cta-icon" aria-hidden="true">
+                              <Github size={13} />
+                            </span>
+                            <span>GitHub</span>
+                          </a>
+                        </Magnet>
+                      )}
+
+                      {project.liveDemo && (
+                        <Magnet padding={24} magnetStrength={5} maxOffset={4}>
+                          <a
+                            className="pill-cta pill-cta-outline"
+                            href={project.liveDemo}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <span className="pill-cta-icon" aria-hidden="true">
+                              <ExternalLink size={13} />
+                            </span>
+                            <span>Live Demo</span>
+                          </a>
+                        </Magnet>
+                      )}
+
+                      {!project.github && !project.liveDemo && project.status && (
+                        <span className="ongoing-pill">
+                          <Wrench size={13} aria-hidden="true" />
+                          <span>{project.status} · Robotics Club</span>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </SpotlightCard>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
       </div>
     </section>
   );
