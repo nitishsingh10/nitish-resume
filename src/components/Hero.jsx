@@ -8,23 +8,30 @@ import BlurText from './reactbits/BlurText';
 import ShinyText from './reactbits/ShinyText';
 import Magnet from './reactbits/Magnet';
 
-const Hero = () => {
+const Hero = ({ theme }) => {
   const reduceMotion = useReducedMotion();
+  const stops = theme?.auroraStops || ['#ff2e17', '#ff7b39', '#d81b45', '#ff9d5c'];
+  const c1 = theme?.accent || '#ff4520';
+  const c2 = theme?.accentBright || '#ffad66';
 
   const enter = (delay) =>
     reduceMotion
       ? { initial: false, animate: { opacity: 1 } }
       : {
-          initial: { opacity: 0, y: 18 },
+          initial: { opacity: 0, y: 14 },
           animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] },
+          transition: { duration: 0.32, delay: delay * 0.35, ease: [0.22, 1, 0.36, 1] },
         };
 
   return (
-    <section className="hero-section" id="home">
+    <section
+      className="hero-section"
+      id="home"
+      style={theme?.heroBg ? { background: theme.heroBg } : undefined}
+    >
       <div className="hero-aurora-layer" aria-hidden="true">
         <Aurora
-          colorStops={['#ff2e17', '#ff7b39', '#d81b45', '#ff9d5c']}
+          colorStops={stops}
           amplitude={1.25}
           blend={0.62}
           height={0.56}
@@ -38,8 +45,8 @@ const Hero = () => {
 
       <div className="hero-soft-aurora-layer" aria-hidden="true">
         <SoftAurora
-          color1="#ff4520"
-          color2="#ffad66"
+          color1={c1}
+          color2={c2}
           speed={0.65}
           scale={1.35}
           bandHeight={0.46}
@@ -57,9 +64,9 @@ const Hero = () => {
       <div className="hero-stage">
         <motion.div
           className="hero-center-portrait"
-          initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: reduceMotion ? 0 : 0.85, delay: reduceMotion ? 0 : 0.1, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: reduceMotion ? 0 : 0.4, delay: 0, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="hero-portrait-aura-ring" aria-hidden="true" />
           <img
@@ -90,10 +97,10 @@ const Hero = () => {
               trigger="load"
               animateBy="words"
               direction="bottom"
-              delay={95}
-              stepDuration={0.38}
-              blur={8}
-              distance={22}
+              delay={35}
+              stepDuration={0.22}
+              blur={6}
+              distance={16}
               className="hero-title"
             />
 

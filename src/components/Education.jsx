@@ -10,8 +10,10 @@ const SEMESTER_FILL = {
   'Semester 2 GPA': '93%',
 };
 
-const Education = () => {
+const Education = ({ theme }) => {
   const reduceMotion = useReducedMotion();
+  const cardTheme = theme?.isDark ? 'dark' : 'light';
+  const spotlight = theme?.accent || '#e54322';
 
   return (
     <section className="section-block" id="education">
@@ -42,8 +44,8 @@ const Education = () => {
         >
           <SpotlightCard
             as="article"
-            theme="light"
-            spotlightColor="#e54322"
+            theme={cardTheme}
+            spotlightColor={spotlight}
             intensity={0.1}
             borderGlow={0.34}
             proximity={60}

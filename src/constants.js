@@ -55,6 +55,8 @@ export const PROJECTS = [
     ],
     tags: ['React', 'TypeScript', 'Node.js', 'Tauri', 'SQL', 'MySQL', 'PostgreSQL', 'MongoDB', 'SQLite', 'DuckDB', 'Redis'],
     github: 'https://github.com/nitishsingh10/DbWorkspace',
+    liveDemo: 'https://tools.nitishsingh.in/',
+    liveLabel: 'Download & Site',
   },
   {
     id: 'codedna',

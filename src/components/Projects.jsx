@@ -7,9 +7,11 @@ import TiltedCard from './reactbits/TiltedCard';
 import Magnet from './reactbits/Magnet';
 import DecryptedText from './reactbits/DecryptedText';
 
-const Projects = () => {
+const Projects = ({ theme }) => {
   const [activeFilter, setActiveFilter] = useState('all');
   const reduceMotion = useReducedMotion();
+  const cardTheme = theme?.isDark ? 'dark' : 'light';
+  const spotlight = theme?.accent || '#e54322';
 
   const visibleProjects =
     activeFilter === 'all'
@@ -78,7 +80,37 @@ const Projects = () => {
 
         <motion.div className="projects-grid" layout>
           <AnimatePresence mode="popLayout">
-            {visibleProjects.map((project, index) => (
+            {visibleProjects.map((project, index) => {
+              const primaryUrl = project.liveDemo || project.github;
+              const previewCard = (
+                <TiltedCard
+                  className="project-tilted-wrap"
+                  imageSrc={project.image}
+                  altText={project.imageAlt}
+                  rotateAmplitude={8}
+                  scaleOnHover={1.03}
+                  glare={0.42}
+                  glareColor="#ffb899"
+                  shadow={0.4}
+                  radius={14}
+                  overlayContent={
+                    <div className="project-visual-meta">
+                      <span className="project-num-badge">{project.number}</span>
+                      {project.status && (
+                        <span className="project-status-badge is-ongoing">
+                          <span className="project-status-pulse" aria-hidden="true" />
+                          {project.status}
+                        </span>
+                      )}
+                      {project.event && (
+                        <span className="project-status-badge is-event">{project.event}</span>
+                      )}
+                    </div>
+                  }
+                />
+              );
+
+              return (
               <motion.div
                 key={project.id}
                 layout
@@ -89,42 +121,43 @@ const Projects = () => {
               >
                 <SpotlightCard
                   as="article"
-                  theme="light"
-                  spotlightColor="#e54322"
+                  theme={cardTheme}
+                  spotlightColor={spotlight}
                   intensity={0.14}
                   borderGlow={0.42}
                   proximity={64}
                   className="project-card"
                 >
-                  <TiltedCard
-                    className="project-tilted-wrap"
-                    imageSrc={project.image}
-                    altText={project.imageAlt}
-                    rotateAmplitude={8}
-                    scaleOnHover={1.03}
-                    glare={0.42}
-                    glareColor="#ffb899"
-                    shadow={0.4}
-                    radius={14}
-                    overlayContent={
-                      <div className="project-visual-meta">
-                        <span className="project-num-badge">{project.number}</span>
-                        {project.status && (
-                          <span className="project-status-badge is-ongoing">
-                            <span className="project-status-pulse" aria-hidden="true" />
-                            {project.status}
-                          </span>
-                        )}
-                        {project.event && (
-                          <span className="project-status-badge is-event">{project.event}</span>
-                        )}
-                      </div>
-                    }
-                  />
+                  {primaryUrl ? (
+                    <a
+                      href={primaryUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="project-media-link"
+                      aria-label={`Open ${project.title}`}
+                    >
+                      {previewCard}
+                    </a>
+                  ) : (
+                    previewCard
+                  )}
 
                   <div className="project-body">
                     <p className="project-category">{project.category}</p>
-                    <h3 className="project-title">{project.title}</h3>
+                    <h3 className="project-title">
+                      {primaryUrl ? (
+                        <a
+                          href={primaryUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="project-title-link"
+                        >
+                          {project.title}
+                        </a>
+                      ) : (
+                        project.title
+                      )}
+                    </h3>
                     <p className="project-desc">{project.description}</p>
 
                     <ul className="project-highlights">
@@ -167,7 +200,7 @@ const Projects = () => {
                             <span className="pill-cta-icon" aria-hidden="true">
                               <ExternalLink size={13} />
                             </span>
-                            <span>Live Demo</span>
+                            <span>{project.liveLabel || 'Live Demo'}</span>
                           </a>
                         </Magnet>
                       )}
@@ -182,7 +215,8 @@ const Projects = () => {
                   </div>
                 </SpotlightCard>
               </motion.div>
-            ))}
+              );
+            })}
           </AnimatePresence>
         </motion.div>
       </div>

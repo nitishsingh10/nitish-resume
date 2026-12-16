@@ -18,8 +18,10 @@ const LEADERSHIP_TAGS = {
   hackathons: 'Yugaantar 2026',
 };
 
-const Leadership = () => {
+const Leadership = ({ theme }) => {
   const reduceMotion = useReducedMotion();
+  const cardTheme = theme?.isDark ? 'dark' : 'light';
+  const spotlight = theme?.accent || '#e54322';
 
   return (
     <section className="leadership-section section-block" id="leadership">
@@ -71,8 +73,8 @@ const Leadership = () => {
               >
                 <SpotlightCard
                   as="article"
-                  theme="light"
-                  spotlightColor="#e54322"
+                  theme={cardTheme}
+                  spotlightColor={spotlight}
                   intensity={0.14}
                   borderGlow={0.44}
                   proximity={64}

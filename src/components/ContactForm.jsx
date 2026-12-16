@@ -11,12 +11,17 @@ import ShinyText from './reactbits/ShinyText';
 import DecryptedText from './reactbits/DecryptedText';
 import Magnet from './reactbits/Magnet';
 
-const ContactForm = () => {
+const ContactForm = ({ theme }) => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState('');
   const sectionRef = useRef(null);
   const inView = useInView(sectionRef, { once: true, amount: 0.25 });
   const reduceMotion = useReducedMotion();
+  const accent = theme?.accent || '#e54322';
+  const accentBright = theme?.accentBright || '#ff6e48';
+  const accentDeep = theme?.accentDeep || '#a61c24';
+  const orbStops = theme?.orbPalette || [accent, accentBright, '#ff5a36'];
+  const auroraStops = theme?.auroraStops?.slice(0, 3) || [accent, accentBright, accentDeep];
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -67,14 +72,14 @@ const ContactForm = () => {
             glowRadius={38}
             glowIntensity={0.95}
             coneSpread={28}
-            colors={['#e54322', '#ff8c42', '#ff5a36']}
+            colors={orbStops}
             fillOpacity={0.42}
             animated={inView}
           >
             <div className="contact-card">
               <div className="contact-aurora-bg" aria-hidden="true">
                 <Aurora
-                  colorStops={['#e54322', '#ff7b39', '#a61c24']}
+                  colorStops={auroraStops}
                   amplitude={1.05}
                   blend={0.65}
                   height={0.62}
@@ -93,7 +98,7 @@ const ContactForm = () => {
                   particleCount={70}
                   particleSpread={9}
                   speed={0.12}
-                  particleColors={['#ff6e48', '#ffb067', '#ffffff']}
+                  particleColors={[accentBright, accent, '#ffffff']}
                   particleBaseSize={58}
                   pixelRatio={1}
                   connections={true}
@@ -189,7 +194,7 @@ const ContactForm = () => {
               <SpotlightCard
                 as="form"
                 theme="dark"
-                spotlightColor="#ff6e48"
+                spotlightColor={accentBright}
                 intensity={0.22}
                 borderGlow={0.55}
                 proximity={72}
@@ -199,7 +204,7 @@ const ContactForm = () => {
                 <div className="contact-form-heading">
                   <ShinyText
                     text="SEND A MESSAGE"
-                    color="#ff8a65"
+                    color={accentBright}
                     shineColor="#ffffff"
                     speed={2.4}
                     delay={1.8}

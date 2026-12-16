@@ -23,8 +23,10 @@ const CATEGORY_NOTES = {
   tools: 'CONTAINERS · CLOUD · WORKFLOWS',
 };
 
-const Skills = () => {
+const Skills = ({ theme }) => {
   const reduceMotion = useReducedMotion();
+  const cardTheme = theme?.isDark ? 'dark' : 'light';
+  const spotlight = theme?.accent || '#e54322';
 
   return (
     <section className="skills-section section-block" id="skills">
@@ -78,8 +80,8 @@ const Skills = () => {
                 >
                   <SpotlightCard
                     as="article"
-                    theme="light"
-                    spotlightColor="#e54322"
+                    theme={cardTheme}
+                    spotlightColor={spotlight}
                     intensity={0.14}
                     borderGlow={0.42}
                     proximity={60}
